@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agrotech - Monitoreo de Humedad</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2f1a 0%, #2d5a27 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            color: white;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #8bc34a;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #c8e6c9;
+            margin-top: 10px;
+        }
+
+        .dashboard {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .sensor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+
+        .sensor-title {
+            font-size: 1.8rem;
+            color: #2d5a27;
+            font-weight: 600;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #e8f5e9;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #2d5a27;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .humidity-display {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(to right, #e8f5e9, #f1f8e9);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .humidity-value {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #1b5e20;
+            line-height: 1;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .humidity-unit {
+            font-size: 2rem;
+            color: #4caf50;
+            font-weight: 600;
+        }
+
+        .humidity-label {
+            font-size: 1.2rem;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .humidity-icon {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 4rem;
+            color: rgba(76, 175, 80, 0.2);
+        }
+
+        .humidity-scale {
+            height: 20px;
+            background: linear-gradient(to right, #ff5722, #ffeb3b, #4caf50);
+            border-radius: 10px;
+            margin: 30px 0 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .humidity-indicator {
+            position: absolute;
+            top: -5px;
+            width: 30px;
+            height: 30px;
+            background-color: #1b5e20;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            transition: left 1.5s ease;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-weight: 600;
+            margin-bottom: 30px;
+        }
+
+        .sensor-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .info-card {
+            background-color: #f9fdf8;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #4caf50;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2d5a27;
+        }
+
+        .info-unit {
+            font-size: 1rem;
+            color: #4caf50;
+            margin-left: 5px;
+        }
+
+        .history-section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            color: #2d5a27;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .history-graph {
+            height: 150px;
+            background-color: #f5f9f4;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .graph-line {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80%;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .time-labels {
+            display: flex;
+            justify-content: space-between;
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .update-time {
+            background-color: rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 50px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .humidity-value {
+                font-size: 4rem;
+            }
+            
+            .sensor-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <h1>AGROTECH</h1>
+            </div>
+            <p class="subtitle">Monitoreo de Humedad de la Tierra en Tiempo Real</p>
+        </header>
+
+        <main class="dashboard">
+            <div class="sensor-header">
+                <div class="sensor-title">
+                    <i class="fas fa-tint"></i> Sensor de Humedad - Zona de Cultivo Principal
+                </div>
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>CONECTADO • ACTUALIZANDO</span>
+                </div>
+            </div>
+
+            <div class="humidity-display">
+                <div class="humidity-icon">
+                    <i class="fas fa-tint"></i>
+                </div>
+                <div class="humidity-value" id="humidityValue">72</div>
+                <div class="humidity-unit">%</div>
+                <div class="humidity-label">HUMEDAD DE LA TIERRA</div>
+                
+                <div class="humidity-scale">
+                    <div class="humidity-indicator" id="humidityIndicator" style="left: 72%;"></div>
+                </div>
+                
+                <div class="scale-labels">
+                    <span>SECO</span>
+                    <span>ÓPTIMO</span>
+                    <span>HÚMEDO</span>
+                </div>
+            </div>
+
+            <div class="sensor-info">
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-thermometer-half"></i> Temperatura del Suelo
+                    </div>
+                    <div class="info-value">24<span class="info-unit">°C</span></div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-sun"></i> Última Lectura
+                    </div>
+                    <div class="info-value" id="lastReading">Hace 2 min</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-map-marker-alt"></i> Ubicación
+                    </div>
+                    <div class="info-value">Zona 3A</div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-title">
+                        <i class="fas fa-calendar-alt"></i> Estado del Cultivo
+                    </div>
+                    <div class="info-value">Óptimo</div>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h3 class="section-title">
+                    <i class="fas fa-chart-line"></i> Historial de Humedad (Últimas 24h)
+                </h3>
+                
+                <div class="history-graph">
+                    <svg class="graph-line" id="humidityGraph" viewBox="0 0 400 120">
+                        <!-- La línea del gráfico se generará con JavaScript -->
+                    </svg>
+                </div>
+                
+                <div class="time-labels">
+                    <span>00:00</span>
+                    <span>06:00</span>
+                    <span>12:00</span>
+                    <span>18:00</span>
+                    <span>Ahora</span>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Sistema Agrotech • Monitoreo Inteligente de Humedad para Agricultura</p>
+            <div class="update-time" id="updateTime">
+                Actualizado: <span id="currentTime">08/02/2026</span>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
